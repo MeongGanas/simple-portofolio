@@ -7,27 +7,89 @@ import {
     SheetTitle,
     SheetTrigger,
 } from "@/components/ui/sheet"
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { ArrowUpRight } from "lucide-react";
+import { site } from "@/lib/site";
+import { cn } from "@/lib/utils";
+
+const links = [
+    { label: "Projects", href: "/projects" },
+    { label: "About", href: "/#about" },
+    { label: "Resume", href: site.resume, external: true },
+];
+
+function LocalTime() {
+    const [time, setTime] = useState<string | null>(null);
+
+    useEffect(() => {
+        const fmt = new Intl.DateTimeFormat("en-GB", {
+            hour: "2-digit",
+            minute: "2-digit",
+            timeZone: "Asia/Makassar",
+        });
+        const tick = () => setTime(fmt.format(new Date()));
+        tick();
+        const id = setInterval(tick, 30_000);
+        return () => clearInterval(id);
+    }, []);
+
+    return (
+        <span className="eyebrow hidden lg:inline tabular-nums">
+            Makassar {time ?? "--:--"} WITA
+        </span>
+    );
+}
 
 export default function Navbar() {
+    const [scrolled, setScrolled] = useState(false);
+
+    useEffect(() => {
+        const onScroll = () => setScrolled(window.scrollY > 8);
+        onScroll();
+        window.addEventListener("scroll", onScroll, { passive: true });
+        return () => window.removeEventListener("scroll", onScroll);
+    }, []);
+
     return (
-        <div className="border-b border-black  py-6 fixed top-0 left-0 w-full bg-white z-40">
-            <div className="container flex items-center justify-between">
-                <Link href={'/'} className="font-semibold text-2xl">Farrel Giovanni Jaohari</Link>
+        <header
+            className={cn(
+                "fixed top-0 left-0 w-full z-40 transition-all duration-300 border-b",
+                scrolled
+                    ? "bg-background/80 backdrop-blur-md border-foreground/15 py-4"
+                    : "bg-background border-transparent py-6"
+            )}
+        >
+            <div className="container flex items-center justify-between gap-6">
+                <Link href={'/'} className="group flex items-center gap-3 font-semibold text-lg sm:text-xl tracking-tight">
+                    <span className="grid place-items-center size-9 bg-foreground text-background font-serif italic text-xl font-normal transition-colors group-hover:bg-accent">
+                        F
+                    </span>
+                    <span>{site.name}</span>
+                </Link>
+
+                <LocalTime />
 
                 <nav className="hidden sm:block">
-                    <ul className="flex items-center gap-5">
+                    <ul className="flex items-center gap-7">
+                        {links.map((link) => (
+                            <li key={link.label}>
+                                <Link
+                                    href={link.href}
+                                    target={link.external ? "_blank" : undefined}
+                                    className="link-underline text-base"
+                                >
+                                    {link.label}
+                                </Link>
+                            </li>
+                        ))}
                         <li>
-                            <Link href={'/projects'} className="text-lg">Projects</Link>
-                        </li>
-                        <li>
-                            <Link href={'/#about'} className="text-lg">About</Link>
-                        </li>
-                        <li>
-                            <Link href={'https://drive.google.com/file/d/1TWKZDecBpPEZIFcCdogCK8U1NY7ZpHRV/view?usp=sharing'} target="_blank" className="text-lg">Resume</Link>
-                        </li>
-                        <li>
-                            <Link href={'#contact'} className="text-lg bg-black border-2 border-black text-white px-4 py-2 hover:bg-white hover:text-black transition-all duration-300">Contact</Link>
+                            <Link
+                                href={'#contact'}
+                                className="inline-flex items-center gap-1.5 text-base bg-foreground text-background px-4 py-2 hover:bg-accent transition-colors duration-300"
+                            >
+                                Contact
+                                <ArrowUpRight className="size-4" />
+                            </Link>
                         </li>
                     </ul>
                 </nav>
@@ -36,7 +98,7 @@ export default function Navbar() {
                     <Hamburger />
                 </div>
             </div>
-        </div>
+        </header>
     )
 }
 
@@ -45,44 +107,44 @@ function Hamburger() {
     return (
         <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
-                <button className="flex flex-col gap-2 cursor-pointer">
-                    <span className="bg-black w-7 h-0.5 block"></span>
-                    <span className="bg-black w-7 h-0.5 block"></span>
+                <button aria-label="Open menu" className="flex flex-col gap-2 p-2 -mr-2">
+                    <span className="bg-foreground w-7 h-0.5 block"></span>
+                    <span className="bg-foreground w-5 h-0.5 block ml-auto"></span>
                 </button>
             </SheetTrigger>
-            <SheetContent className="p-5">
-                <SheetHeader>
-                    <SheetTitle className="font-normal text-2xl">Farrel Giovanni Jaohari</SheetTitle>
+            <SheetContent className="p-6 bg-background">
+                <SheetHeader className="p-0">
+                    <SheetTitle className="eyebrow font-normal">Menu</SheetTitle>
                 </SheetHeader>
-                <ul className="flex flex-col gap-10 mt-10">
-                    <li>
-                        <Link
-                            href={'#projects'}
-                            onClick={() => setOpen(false)}
-                            className="text-lg flex gap-3 text-gray-600 hover:text-black transition-all duration-300"
-                        >
-                            <span className="text-xs text-gray-400 mt-2">01</span>Projects
-                        </Link>
-                    </li>
-                    <li>
-                        <Link
-                            href={'#about'}
-                            onClick={() => setOpen(false)}
-                            className="text-lg flex gap-3 text-gray-600 hover:text-black transition-all duration-300"
-                        >
-                            <span className="text-xs text-gray-400 mt-2">02</span>About
-                        </Link>
-                    </li>
-                    <li>
-                        <Link
-                            href={'https://drive.google.com/file/d/1TWKZDecBpPEZIFcCdogCK8U1NY7ZpHRV/view?usp=sharing'} target="_blank"
-                            className="text-lg flex gap-3 text-gray-600 hover:text-black transition-all duration-300"
-                        >
-                            <span className="text-xs text-gray-400 mt-2">03</span>Resume
-                        </Link>
-                    </li>
+                <ul className="flex flex-col gap-6 mt-8">
+                    {[{ label: "Home", href: "/" }, { label: "Projects", href: "/projects" }, ...links.slice(1)].map((link, i) => (
+                        <li key={link.label}>
+                            <Link
+                                href={link.href}
+                                target={"external" in link && link.external ? "_blank" : undefined}
+                                onClick={() => setOpen(false)}
+                                className="text-4xl font-semibold tracking-tight flex items-start gap-3 hover:text-accent transition-colors"
+                            >
+                                <span className="font-mono text-xs text-muted-foreground mt-2">0{i + 1}</span>
+                                {link.label}
+                            </Link>
+                        </li>
+                    ))}
                 </ul>
-                <Link href={'#contact'} className="border-black border p-3 text-center mt-auto hover:bg-black hover:text-white transition-all duration-300">Contact</Link>
+                <div className="mt-auto space-y-4">
+                    <div className="flex gap-4">
+                        {site.socials.map((s) => (
+                            <Link key={s.label} href={s.href} target="_blank" className="eyebrow hover:text-foreground">{s.label}</Link>
+                        ))}
+                    </div>
+                    <Link
+                        href={'/#contact'}
+                        onClick={() => setOpen(false)}
+                        className="block bg-foreground text-background p-4 text-center hover:bg-accent transition-colors"
+                    >
+                        Get in touch
+                    </Link>
+                </div>
             </SheetContent>
         </Sheet>
     )

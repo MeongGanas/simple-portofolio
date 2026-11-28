@@ -1,13 +1,14 @@
 export default function AboutCard({ title, subtitle, date, description }: { title: string, subtitle: string, date: string, description?: string }) {
     return (
-        <div className="border-l border-l-gray-400 pl-5 space-y-2 py-1">
-            <h3 className="text-xl sm:text-2xl font-semibold">{title}</h3>
-            <div className="flex items-center gap-2">
-                <h4 className="text-base sm:text-lg text-gray-600">{subtitle}</h4>
-                <span className="mb-3 text-xl">.</span>
-                <h4 className="text-base sm:text-lg text-gray-600">{date}</h4>
+        <div className="group grid gap-2 sm:grid-cols-[1fr_auto] sm:gap-8 border-b border-foreground/15 py-6">
+            <div className="space-y-1.5">
+                <h4 className="text-xl sm:text-2xl font-semibold tracking-tight transition-colors group-hover:text-accent">{title}</h4>
+                <p className="text-base sm:text-lg">{subtitle}</p>
+                {description && <p className="text-muted-foreground text-base leading-relaxed max-w-xl pt-1">{description}</p>}
             </div>
-            <p className="text-gray-600 text-base sm:text-lg">{description}</p>
+            <span className="font-mono text-xs sm:text-sm text-muted-foreground uppercase tracking-wider sm:text-right sm:pt-2 order-first sm:order-none">
+                {date}
+            </span>
         </div>
     )
 }

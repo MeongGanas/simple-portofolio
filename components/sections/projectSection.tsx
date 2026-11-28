@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import ProjectCard from "../project/projectCard";
 import ProjectWrapper from "../project/projectWrapper";
+import SectionHeading from "../sectionHeading";
 import { client } from "@/sanity/lib/client";
 import { Projects } from "@/sanity.types";
 
@@ -20,16 +22,31 @@ export default async function ProjectSection() {
     );
 
     return (
-        <div className="border-t border-black scroll-mt-20 min-h-[calc(100vh-80px)] py-20 flex items-center" id="projects">
+        <section className="scroll-mt-20 py-24 sm:py-32" id="projects">
             <ProjectWrapper>
-                <h1 className="title">Recent Projects</h1>
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 justify-center">
-                    {projects.map((project: Projects) => (
-                        <ProjectCard key={project._id} project={project} />
+                <SectionHeading
+                    index="01"
+                    title={<>Selected <span className="font-serif italic font-normal">work</span></>}
+                    aside={
+                        <Link href="/projects" className="group hidden sm:inline-flex items-center gap-2 text-base link-underline">
+                            All projects
+                            <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+                        </Link>
+                    }
+                />
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-12">
+                    {projects.map((project: Projects, i: number) => (
+                        <ProjectCard key={project._id} project={project} index={i} />
                     ))}
                 </div>
-                <Link href={"/projects"} className="block w-fit mx-auto border-2 border-black px-8 py-3 sm:py-4 hover:bg-black hover:text-white transition-all duration-300">All Projects</Link>
+                <Link
+                    href={"/projects"}
+                    className="group flex sm:hidden items-center justify-center gap-2 border border-foreground px-8 py-4 hover:bg-foreground hover:text-background transition-colors duration-300"
+                >
+                    All projects
+                    <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+                </Link>
             </ProjectWrapper>
-        </div >
+        </section>
     )
 }
