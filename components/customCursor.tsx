@@ -4,6 +4,13 @@ import { useEffect, useRef } from 'react';
 
 const INTERACTIVE = 'a, button, [role="button"], input, textarea, select, label';
 
+// The dot is drawn at its largest (hover) size and scaled DOWN when idle.
+// Scaling a small layer up makes the browser stretch a low-res bitmap (blurry);
+// scaling a large one down stays crisp.
+const SIZE = 48;
+const IDLE = 20 / SIZE;
+const HOVER = 1;
+
 export default function Cursor() {
     const cursorRef = useRef<HTMLDivElement>(null);
 
@@ -13,8 +20,8 @@ export default function Cursor() {
 
         const pos = { x: -100, y: -100 };
         const target = { x: -100, y: -100 };
-        let scale = 1;
-        let targetScale = 1;
+        let scale = IDLE;
+        let targetScale = IDLE;
         let pressed = false;
         let frame = 0;
 
@@ -22,7 +29,7 @@ export default function Cursor() {
             target.x = e.clientX;
             target.y = e.clientY;
             const hit = (e.target as Element | null)?.closest?.(INTERACTIVE);
-            targetScale = hit ? 2.4 : 1;
+            targetScale = hit ? HOVER : IDLE;
             el.style.opacity = '1';
         };
         const onLeave = () => { el.style.opacity = '0'; };
@@ -34,7 +41,7 @@ export default function Cursor() {
             pos.y += (target.y - pos.y) * 0.25;
             const s = pressed ? targetScale * 0.7 : targetScale;
             scale += (s - scale) * 0.2;
-            el.style.transform = `translate3d(${pos.x - 10}px, ${pos.y - 10}px, 0) scale(${scale})`;
+            el.style.transform = `translate3d(${pos.x - SIZE / 2}px, ${pos.y - SIZE / 2}px, 0) scale(${scale})`;
             frame = requestAnimationFrame(loop);
         };
 
@@ -58,8 +65,7 @@ export default function Cursor() {
             ref={cursorRef}
             id="cursor"
             aria-hidden
-            className="fixed top-0 left-0 hidden [@media(pointer:fine)_and_(min-width:1024px)]:block size-5 rounded-full bg-white mix-blend-difference z-[70] pointer-events-none opacity-0 transition-opacity"
-            style={{ willChange: 'transform' }}
+            className="fixed top-0 left-0 hidden [@media(pointer:fine)_and_(min-width:1024px)]:block size-12 rounded-full bg-white mix-blend-difference z-[70] pointer-events-none opacity-0 transition-opacity"
         />
     );
 }
