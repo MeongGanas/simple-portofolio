@@ -9,6 +9,7 @@ import { urlFor } from "@/lib/image";
 import TableOfContents from "@/components/blog/tableOfContents";
 import ReadingProgress from "@/components/blog/readingProgress";
 import SanityPostBody, { type BodyItem } from "@/components/blog/sanityPostBody";
+import DriveVideo, { type PostVideo } from "@/components/blog/driveVideo";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -21,11 +22,13 @@ export async function generateStaticParams() {
 
 const POST_BODY_QUERY = `*[_type == "post" && slug.current == $slug][0] {
     coverImage { ..., "dimensions": asset->metadata.dimensions },
+    video { driveUrl, caption, comingSoon },
     body[] { ..., _type == "image" => { ..., "dimensions": asset->metadata.dimensions } }
 }`;
 
 type SanityPostBodyResult = {
     coverImage?: { asset?: { _ref: string }; alt?: string; dimensions?: { width: number; height: number } };
+    video?: PostVideo | null;
     body?: BodyItem[];
 } | null;
 
@@ -87,6 +90,12 @@ export default async function BlogPostPage({ params }: Props) {
                         priority
                         className="w-full h-auto border border-foreground/15"
                     />
+                </div>
+            )}
+
+            {data.video && (
+                <div className="container max-w-5xl pt-12">
+                    <DriveVideo video={data.video} title={post.title} lang={post.lang} />
                 </div>
             )}
 

@@ -69,6 +69,40 @@ export const postType = defineType({
             fields: [defineField({ name: "alt", title: "Alt text", type: "string" })],
         }),
         defineField({
+            name: "video",
+            title: "Explainer video (Google Drive)",
+            type: "object",
+            description: "Shown above the article: an embedded player plus an \"Open in Google Drive\" link.",
+            options: { collapsible: true, collapsed: false },
+            fields: [
+                defineField({
+                    name: "driveUrl",
+                    title: "Google Drive link",
+                    type: "url",
+                    description:
+                        "Paste the share link (drive.google.com/file/d/…/view). In Drive, set General access to \"Anyone with the link\" or the video won't play for visitors.",
+                    validation: (rule) =>
+                        rule.uri({ scheme: ["https"] }).custom((value) => {
+                            if (!value) return true;
+                            return /drive\.google\.com/.test(value) && /\/file\/d\/|[?&]id=/.test(value)
+                                ? true
+                                : "Use a Google Drive file link, e.g. https://drive.google.com/file/d/<id>/view";
+                        }),
+                }),
+                defineField({
+                    name: "caption",
+                    type: "string",
+                    description: "Optional, e.g. \"Video penjelasan (12 menit)\".",
+                }),
+                defineField({
+                    name: "comingSoon",
+                    title: "Show \"video coming soon\" while there is no link",
+                    type: "boolean",
+                    initialValue: false,
+                }),
+            ],
+        }),
+        defineField({
             name: "body",
             type: "array",
             validation: (rule) => rule.required(),
