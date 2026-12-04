@@ -16,7 +16,7 @@ export default function Footer() {
                 variants={fadeInAnimation}
             >
                 <div className="flex items-center justify-between gap-4">
-                    <span className="font-mono text-xs sm:text-sm uppercase tracking-widest text-background/60">(03) Contact</span>
+                    <span className="font-mono text-xs sm:text-sm uppercase tracking-widest text-background/60">(04) Contact</span>
                     <span className="font-mono text-xs sm:text-sm uppercase tracking-widest text-background/60 text-right">Have a project in mind?</span>
                 </div>
 
